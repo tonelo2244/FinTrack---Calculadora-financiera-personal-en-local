@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FinTrack — Finanzas personales</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="app">
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <!-- ═══════════════ APP BAR ═══════════════ -->
+    <header class="app-bar">
+      <div class="app-bar__inner">
+        <div class="app-bar__brand">
+          <div class="app-bar__logo" aria-hidden="true"></div>
+          <div class="app-bar__identity">
+            <p class="app-bar__name">FinTrack</p>
+            <p class="app-bar__subtitle">Finanzas personales</p>
+          </div>
+        </div>
+
+        <div class="app-bar__controls">
+          <div class="field field--inline">
+            <label class="label label--light" for="monthFilter">Periodo</label>
+            <input class="input input--compact" id="monthFilter" name="monthFilter" type="month" />
+          </div>
+          <button class="btn btn--ghost" id="resetButton" type="button">Resetear</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════════ MAIN ═══════════════ -->
+    <main id="main" class="app-main">
+
+      <!-- KPI STRIP -->
+      <section class="kpi-strip" aria-label="Resumen del mes">
+        <div class="kpi-card" data-kind="income">
+          <p class="kpi-card__label">Ingresos totales</p>
+          <output class="kpi-card__value" id="totalIncome" aria-live="polite">0 €</output>
+        </div>
+        <div class="kpi-card" data-kind="expense">
+          <p class="kpi-card__label">Gastos totales</p>
+          <output class="kpi-card__value" id="totalExpense" aria-live="polite">0 €</output>
+        </div>
+        <div class="kpi-card kpi-card--featured" data-kind="balance">
+          <p class="kpi-card__label">Balance total</p>
+          <output class="kpi-card__value" id="totalBalance" aria-live="polite">0 €</output>
+        </div>
+        <div class="kpi-card kpi-card--featured" data-kind="savings">
+          <p class="kpi-card__label">Ahorro mensual</p>
+          <output class="kpi-card__value" id="monthlySavings" aria-live="polite">0 €</output>
+        </div>
+        <div class="kpi-card" data-kind="rate">
+          <p class="kpi-card__label">% Ahorro mensual</p>
+          <output class="kpi-card__value" id="monthlySavingsRate" aria-live="polite">0 %</output>
+        </div>
+      </section>
+
+      <!-- STATUS -->
+      <div class="status-bar" id="statusArea" role="status" aria-live="polite"></div>
+
+      <!-- DASHBOARD GRID -->
+      <div class="dashboard-grid">
+
+        <!-- FORM CARD -->
+        <section class="card" aria-labelledby="form-title">
+          <header class="card__header">
+            <h2 id="form-title" class="card__title">Nuevo movimiento</h2>
+            <p class="card__help">Todos los campos son obligatorios.</p>
+          </header>
+
+          <form id="transactionForm" class="form" novalidate>
+            <fieldset class="form-fields">
+              <legend class="sr-only">Datos del movimiento</legend>
+
+              <div class="field">
+                <label class="label" for="type">Tipo</label>
+                <select class="input" id="type" name="type" aria-describedby="typeError">
+                  <option value="income">↑ Ingreso</option>
+                  <option value="expense">↓ Gasto</option>
+                </select>
+                <p class="field-error" id="typeError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="amount">Cantidad (€)</label>
+                <input
+                  class="input"
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0,00"
+                  aria-describedby="amountError"
+                />
+                <p class="field-error" id="amountError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="concept">Concepto</label>
+                <input
+                  class="input"
+                  id="concept"
+                  name="concept"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Ej. Nómina, Supermercado…"
+                  aria-describedby="conceptError"
+                />
+                <p class="field-error" id="conceptError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="category">Categoría</label>
+                <input
+                  class="input"
+                  id="category"
+                  name="category"
+                  type="text"
+                  list="categorySuggestions"
+                  autocomplete="off"
+                  placeholder="Ej. Vivienda, Ocio…"
+                  aria-describedby="categoryError"
+                />
+                <datalist id="categorySuggestions">
+                  <option value="Nómina"></option>
+                  <option value="Vivienda"></option>
+                  <option value="Alimentación"></option>
+                  <option value="Transporte"></option>
+                  <option value="Ocio"></option>
+                  <option value="Salud"></option>
+                  <option value="Suscripciones"></option>
+                </datalist>
+                <p class="field-error" id="categoryError" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="label" for="date">Fecha</label>
+                <input class="input" id="date" name="date" type="date" aria-describedby="dateError" />
+                <p class="field-error" id="dateError" aria-live="polite"></p>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn--primary" type="submit">Guardar movimiento</button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+
+        <!-- FEED CARD -->
+        <section class="card" aria-labelledby="list-title">
+          <header class="card__header">
+            <h2 id="list-title" class="card__title">Movimientos del mes</h2>
+          </header>
+
+          <div id="emptyState" class="empty-state" hidden>
+            <div class="empty-state__icon" aria-hidden="true">—</div>
+            <p class="empty-state__title">Sin movimientos</p>
+            <p class="empty-state__text">Añade un ingreso o un gasto para ver el resumen actualizado.</p>
+          </div>
+
+          <ul id="transactionList" class="tx-list" aria-label="Lista de movimientos"></ul>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <div class="app-footer__inner">
+        <small>Datos guardados localmente en este dispositivo.</small>
+      </div>
+    </footer>
+
+    <script src="./js/utils.js"></script>
+    <script src="./js/storage.js"></script>
+    <script src="./js/validation.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
